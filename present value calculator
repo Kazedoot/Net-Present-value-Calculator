@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous Cash Flow NPV Calculator</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f5f8}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px}
+main{max-width:650px;margin:0 auto;background:#fff;padding:28px;border-radius:16px;box-shadow:0 5px 24px #17203316}
+h1{font-size:26px;margin:0 0 8px}
+.subtitle{color:#657187;margin:0 0 22px}
+label{display:block;margin:16px 0 6px;font-weight:600}
+input{width:100%;padding:12px;border:1px solid #cbd2dc;border-radius:8px;font-size:16px}
+.results{background:#eef3f9;padding:20px;border-radius:12px;margin-top:24px}
+.result{display:flex;justify-content:space-between;gap:16px;margin:13px 0}
+#npv{font-size:32px;font-weight:700;color:#087a50;margin-top:8px;overflow-wrap:anywhere}
+#assessment{font-weight:600;margin-top:8px}
+button{margin:16px 8px 0 0;padding:12px 18px;border:0;border-radius:8px;background:#2459a6;color:white;font-size:15px;cursor:pointer}
+button.secondary{background:#e8edf4;color:#23334d}
+small{display:block;color:#657187;line-height:1.55;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Net Present Value Calculator</h1>
+<p class="subtitle">Continuous future cash flow valuation</p>
+
+<label for="months">Number of months</label>
+<input id="months" type="number" value="12" min="0" step="1">
+
+<label for="rate">Annual continuous discount rate (%)</label>
+<input id="rate" type="number" value="5" step="0.1">
+
+<label for="principal">Initial principal / investment ($)</label>
+<input id="principal" type="number" value="4000" step="any">
+
+<label for="cashflow">Monthly cash flow ($)</label>
+<input id="cashflow" type="number" value="4000" step="any">
+
+<section class="results" aria-live="polite">
+<h2>NPV Analysis Results</h2>
+<div class="result"><span>Present value of cash flows</span><strong id="pv">$0.00</strong></div>
+<div class="result"><span>Initial principal</span><strong id="p">$0.00</strong></div>
+<div class="result"><span>Total undiscounted cash flow</span><strong id="total">$0.00</strong></div>
+<hr>
+<div>Net present value</div>
+<div id="npv">$0.00</div>
+<div id="assessment"></div>
+</section>
+
+<button type="button" onclick="calculate()">Calculate NPV</button>
+<button type="button" class="secondary" onclick="resetExample()">Reset example</button>
+
+<small>
+Model assumption: monthly cash flow is treated as a constant continuous flow rate of 12 times the stated monthly amount. The annual discount rate is continuously compounded. Present value is the integral of the discounted cash flow over the selected period; NPV equals present value minus the initial principal. Positive rates and negative rates are supported.
+</small>
+</main>
+<script>
+const money = value => value.toLocaleString("en-US", {
+  style: "currency", currency: "USD", maximumFractionDigits: 2
+});
+
+function calculate() {
+  const months = Number(document.getElementById("months").value);
+  const rate = Number(document.getElementById("rate").value) / 100;
+  const principal = Number(document.getElementById("principal").value);
+  const cash = Number(document.getElementById("cashflow").value);
+
+  if (![months, rate, principal, cash].every(Number.isFinite) ||
+      months < 0 || months > 1200) {
+    document.getElementById("assessment").textContent =
+      "Please enter valid values (months must be between 0 and 1,200).";
+    return;
+  }
+
+  const years = months / 12;
+  const pv = Math.abs(rate) < 1e-12
+    ? cash * months
+    : 12 * cash * (1 - Math.exp(-rate * years)) / rate;
+  const npv = pv - principal;
+
+  document.getElementById("pv").textContent = money(pv);
+  document.getElementById("p").textContent = money(principal);
+  document.getElementById("total").textContent = money(cash * months);
+  const npvElement = document.getElementById("npv");
+  npvElement.textContent = money(npv);
+  npvElement.style.color = npv >= 0 ? "#087a50" : "#c0392b";
+  document.getElementById("assessment").textContent =
+    npv >= 0 ? "Positive NPV" : "Negative NPV";
+}
+
+function resetExample() {
+  document.getElementById("months").value = 12;
+  document.getElementById("rate").value = 5;
+  document.getElementById("principal").value = 4000;
+  document.getElementById("cashflow").value = 4000;
+  calculate();
+}
+
+document.querySelectorAll("input").forEach(input =>
+  input.addEventListener("input", calculate)
+);
+calculate();
+</script>
+</body>
+</html>
